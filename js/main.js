@@ -1,6 +1,12 @@
-import { createPhoto } from './photo-generator.js';
+import { getPhotos } from './api.js';
 import { renderPictures } from './picture.js';
+import { showError } from './messages.js';
+import './upload-form.js';
 
-const photos = Array.from({ length: 25 }, (_, index) => createPhoto(index));
-
-renderPictures(photos);
+getPhotos()
+  .then((photos) => {
+    renderPictures(photos);
+  })
+  .catch(() => {
+    showError();
+  });
