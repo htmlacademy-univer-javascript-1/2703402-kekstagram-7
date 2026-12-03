@@ -11,11 +11,28 @@ const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
 
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+
 const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
 const MAX_HASHTAGS = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
 
 let pristine = null;
+
+const updatePreview = () => {
+  const file = uploadInput.files[0];
+  if (!file) {
+    return;
+  }
+
+  const imageUrl = URL.createObjectURL(file);
+
+  previewImage.src = imageUrl;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url(${imageUrl})`;
+  });
+};
 
 const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
@@ -50,6 +67,7 @@ function onEscKeyDown(evt) {
 }
 
 uploadInput.addEventListener('change', () => {
+  updatePreview();
   openUploadForm();
 });
 
