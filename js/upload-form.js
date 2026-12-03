@@ -1,0 +1,88 @@
+const uploadForm = document.querySelector('.img-upload__form');
+const uploadInput = uploadForm.querySelector('.img-upload__input');
+const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
+const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
+const hashtagsInput = uploadForm.querySelector('.text__hashtags');
+const descriptionInput = uploadForm.querySelector('.text__description');
+
+const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
+const MAX_HASHTAGS = 5;
+const MAX_DESCRIPTION_LENGTH = 140;
+
+let pristine = null;
+
+const openUploadForm = () => {
+  uploadOverlay.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onEscKeyDown);
+};
+
+const closeUploadForm = () => {
+  uploadOverlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onEscKeyDown);
+
+  uploadForm.reset();
+  uploadInput.value = '';
+
+  if (pristine) {
+    pristine.reset();
+  }
+};
+
+function onEscKeyDown(evt) {
+  if (evt.key === 'Escape') {
+    if (document.activeElement === hashtagsInput || document.activeElement === descriptionInput) {
+      return;
+    }
+    evt.preventDefault();
+    closeUploadForm();
+  }
+}
+
+uploadInput.addEventListener('change', () => {
+  openUploadForm();
+});
+
+uploadCancel.addEventListener('click', closeUploadForm);
+
+pristine = new Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'img-upload__field-wrapper--invalid',
+  successClass: 'img-upload__field-wrapper--valid',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'span',
+  errorTextClass: 'img-upload__error',
+});
+
+const validateHashtags = (value) => {
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return true;
+  }
+
+  const hashtags = trimmed.split(/\s+/);
+  if (hashtags.length > MAX_HASHTAGS) {
+    return false;
+  }
+
+  const lowercased = hashtags.map((tag) => tag.toLowerCase());
+  if (new Set(lowercased).size !== lowercased.length) {
+    return false;
+  }
+
+  return hashtags.every((tag) => HASHTAG_REGEX.test(tag));
+};
+
+const validateDescription = (value) => value.length <= MAX_DESCRIPTION_LENGTH;
+
+pristine.addValidator(hashtagsInput, validateHashtags, 'Некорректные хэш-теги');
+pristine.addValidator(descriptionInput, validateDescription, `Не больше ${MAX_DESCRIPTION_LENGTH} символов`);
+
+uploadForm.addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  if (pristine.validate()) {
+    // eslint-disable-next-line no-console
+    console.log('Форма валидна');
+  }
+});
