@@ -1,3 +1,5 @@
+import { applyScale, DEFAULT_SCALE } from './scale.js';
+import { initEffects, resetEffects } from './effects.js';
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -13,6 +15,8 @@ let pristine = null;
 
 const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
+  applyScale(DEFAULT_SCALE);
+  initEffects();
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onEscKeyDown);
 };
@@ -24,7 +28,8 @@ const closeUploadForm = () => {
 
   uploadForm.reset();
   uploadInput.value = '';
-
+  applyScale(DEFAULT_SCALE);
+  resetEffects();
   if (pristine) {
     pristine.reset();
   }
