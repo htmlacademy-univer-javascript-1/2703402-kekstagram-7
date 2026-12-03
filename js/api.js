@@ -1,4 +1,4 @@
-const BASE_URL = 'https://28.javascript.pages.academy/kekstagram';
+const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
 
 const getPhotos = async () => {
   const response = await fetch(`${BASE_URL}/data`);
@@ -9,7 +9,7 @@ const getPhotos = async () => {
 };
 
 const sendPhoto = async (formData) => {
-  const response = await fetch(`${BASE_URL}`, {
+  const response = await fetch(BASE_URL, {
     method: 'POST',
     body: formData,
   });
